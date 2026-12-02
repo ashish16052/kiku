@@ -212,7 +212,7 @@ final class AppModel {
             }.value
 
             try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
-            let file = Self.uniqueURL(in: output, name: "\(name) Meeting", ext: "md")
+            let file = Self.uniqueURL(in: output, name: "\(name) Kiku", ext: "md")
             try markdown.write(to: file, atomically: true, encoding: .utf8)
             if let audio {
                 try Transcriber.exportAudio(audio, to: file.deletingPathExtension().appendingPathExtension("m4a"))
@@ -261,6 +261,13 @@ final class AppModel {
         let stamp: (TimeInterval) -> String = { Duration.seconds($0).formatted(.time(pattern: .hourMinuteSecond(padHourToLength: 2))) }
         let date = name.prefix(10) // folder name is "yyyy-MM-dd HH-mm-ss"
         let time = name.dropFirst(11).prefix(5).replacingOccurrences(of: "-", with: ":")
+        let parse = DateFormatter()
+        parse.locale = Locale(identifier: "en_US_POSIX")
+        parse.dateFormat = "yyyy-MM-dd"
+        let day = parse.date(from: String(date)).map {
+            parse.dateFormat = "d MMM yyyy"
+            return parse.string(from: $0)
+        } ?? String(date)
         var text = """
         ---
         date: \(date)
@@ -269,13 +276,14 @@ final class AppModel {
         model: \(model.rawValue)
         ---
 
-        # Meeting \(date) \(time)
+        # Kiku · \(day), \(time)
 
 
         """
         text += segments.isEmpty
             ? "_No speech detected._\n"
             : segments.map { "**[\(stamp($0.start))]** \($0.text)" }.joined(separator: "\n\n") + "\n"
+        text += "\n---\n\n*Transcribed on-device with [Kiku](https://github.com/ashish16052/kiku)*\n"
         return text
     }
 

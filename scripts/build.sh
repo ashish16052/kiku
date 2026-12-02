@@ -34,6 +34,12 @@ sed -e "s/__BUNDLE_ID__/$BUNDLE_ID/" -e "s/__VERSION__/$VERSION/" -e "s/__BUILD_
     Resources/Info.plist > "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns Resources/MenuIcon.png Resources/MenuIcon@2x.png "$APP/Contents/Resources/"
 
+# Silero voice activity detection model (MIT), pinned and verified like the whisper.cpp framework.
+VAD=.build/ggml-silero-v5.1.2.bin
+[[ -f "$VAD" ]] || curl -fsSL -o "$VAD" https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin
+echo "29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf  $VAD" | shasum -a 256 -c - >/dev/null
+cp "$VAD" "$APP/Contents/Resources/"
+
 # Hardened runtime + timestamp only for real identities: ad-hoc + hardened fails library validation.
 SIGN=(codesign --force --sign "$SIGN_ID")
 [[ "$SIGN_ID" != "-" ]] && SIGN+=(--options runtime --timestamp)

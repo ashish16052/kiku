@@ -8,6 +8,7 @@ A menu bar app for macOS 15+ on Apple Silicon. It records meetings (system audio
 
 - **Works offline.** The network is used once, to download the Whisper model, and the file is checked against its SHA-256.
 - **Records online and in-person meetings.** System audio is captured with a Core Audio process tap (no Screen Recording permission needed) and mixed with the microphone.
+- **Labels who spoke in online meetings.** Each line is marked **Me** or **Others**, depending on whether the call was playing speech at that moment. In-person meetings, where the Mac plays no speech, have no labels.
 - **Doesn't lose recordings.** Raw audio stays in `~/Library/Application Support/Kiku/Pending` until its transcript is written. If the app crashes, quits mid-recording or fails to transcribe, the recording is transcribed again the next time the app starts.
 
 ## Install
@@ -69,6 +70,7 @@ This signs with hardened runtime, notarizes the DMG and staples the ticket. Set 
 | `Sources/Kiku/App.swift` | Menu bar UI, settings, recording → transcription queue, Markdown output |
 | `Sources/Kiku/Recorder.swift` | Microphone (AVAudioEngine) and system audio (Core Audio tap) → time-aligned CAF files |
 | `Sources/Kiku/Transcriber.swift` | Mix to 16 kHz mono, run whisper.cpp, export `.m4a` |
+| `Sources/Kiku/Speakers.swift` | Label each segment Me or Others from the system track |
 | `Sources/Kiku/Models.swift` | Model list, download and checksum check, app paths |
 | `scripts/make-icons.swift` | Draws every icon (app, menu bar, web, GitHub) from one vector mark → `Resources/`, `assets/brand/` |
 | `scripts/build.sh` | Bundle, embed `whisper.framework`, sign, DMG, notarize |

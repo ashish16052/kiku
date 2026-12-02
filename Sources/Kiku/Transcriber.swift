@@ -3,7 +3,11 @@ import whisper
 
 struct Segment {
     let start: TimeInterval
+    let end: TimeInterval
     let text: String
+    /// The parts of `start` to `end` with speech in them; the rest is pauses.
+    let speech: [ClosedRange<TimeInterval>]
+    var speaker: Speaker?
 }
 
 enum Transcriber {
@@ -52,25 +56,35 @@ enum Transcriber {
         }
         guard status == 0 else { throw RecorderError("Transcription failed (error \(status)).") }
 
+        let speech = (0 ..< whisper_full_n_vad_segments(ctx)).map { i in
+            let start = Double(whisper_full_get_vad_segment_t0(ctx, i)) / 100
+            return start ... max(start, Double(whisper_full_get_vad_segment_t1(ctx, i)) / 100)
+        }
         return (0 ..< whisper_full_n_segments(ctx)).compactMap { i in
             let text = String(cString: whisper_full_get_segment_text(ctx, i)).trimmingCharacters(in: .whitespaces)
             guard !text.isEmpty, !text.hasPrefix("["), !text.hasPrefix("(") else { return nil } // [BLANK_AUDIO], (music)…
-            return Segment(start: Double(whisper_full_get_segment_t0(ctx, i)) / 100, text: text)
+            let start = Double(whisper_full_get_segment_t0(ctx, i)) / 100
+            let end = max(start, Double(whisper_full_get_segment_t1(ctx, i)) / 100)
+            let parts = speech.filter { $0.lowerBound < end && $0.upperBound > start }.map { $0.clamped(to: start ... end) }
+            return Segment(start: start, end: end, text: text, speech: parts.isEmpty ? [start ... end] : parts)
         }
     }
 
-    /// Loads every track in a recording folder as 16 kHz mono and sums them.
-    static func loadMixed(_ directory: URL) throws -> [Float] {
+    /// Loads every track in a recording folder as 16 kHz mono and sums them. Also returns when the
+    /// system track was active, for telling speakers apart.
+    static func loadMixed(_ directory: URL) throws -> (samples: [Float], system: SystemActivity) {
         var mix = [Float]()
+        var system = SystemActivity([])
         for name in ["mic.caf", "system.caf"] {
             let url = directory.appending(path: name)
             guard FileManager.default.fileExists(atPath: url.path) else { continue }
             let track = try load(url)
+            if name == "system.caf" { system = SystemActivity(track) }
             if track.count > mix.count { mix += [Float](repeating: 0, count: track.count - mix.count) }
             for i in track.indices { mix[i] += track[i] }
         }
         for i in mix.indices { mix[i] = min(1, max(-1, mix[i])) }
-        return mix
+        return (mix, system)
     }
 
     private static func load(_ url: URL) throws -> [Float] {

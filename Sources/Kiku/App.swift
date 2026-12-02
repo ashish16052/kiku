@@ -198,10 +198,11 @@ final class AppModel {
             setStatus("Transcribing…")
             let name = directory.lastPathComponent
             let (markdown, audio) = try await Task.detached(priority: .userInitiated) { [weak self] in
-                let samples = try Transcriber.loadMixed(directory)
-                let segments = try Transcriber.transcribe(samples, model: model.localURL, language: language) { p in
+                let (samples, system) = try Transcriber.loadMixed(directory)
+                let transcribed = try Transcriber.transcribe(samples, model: model.localURL, language: language) { p in
                     Task { @MainActor in self?.setProgress(p) }
                 }
+                let segments = system.label(transcribed)
                 let duration = Double(samples.count) / Transcriber.sampleRate
                 return (Self.markdown(name: name, duration: duration, model: model, segments: segments),
                         keepAudio ? samples : nil)
@@ -281,7 +282,7 @@ final class AppModel {
         """
         text += segments.isEmpty
             ? "_No speech detected._\n"
-            : segments.map { "**[\(stamp($0.start))]** \($0.text)" }.joined(separator: "\n\n") + "\n"
+            : segments.map { "**[\(stamp($0.start))]\($0.speaker.map { " \($0.rawValue):" } ?? "")** \($0.text)" }.joined(separator: "\n\n") + "\n"
         text += "\n---\n\n*Transcribed on-device with [Kiku](https://github.com/ashish16052/kiku) · Whisper \(model.name)*\n"
         return text
     }

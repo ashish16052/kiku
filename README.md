@@ -1,0 +1,51 @@
+<p align="center"><img src="assets/brand/logo.svg" width="96" alt="Kiku icon"></p>
+
+# Kiku
+
+*Kiku (聞く) is Japanese for "to listen".* · [kiku.so](https://kiku.so)
+
+A menu bar app for macOS 15+ on Apple Silicon. It records meetings (system audio and your microphone), transcribes them on your Mac with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) using Metal, and saves each transcript as a Markdown file.
+
+- **Works offline.** The network is used once, to download the Whisper model, and the file is checked against its SHA-256.
+- **Records online and in-person meetings.** System audio is captured with a Core Audio process tap (no Screen Recording permission needed) and mixed with the microphone.
+- **Doesn't lose recordings.** Raw audio stays in `~/Library/Application Support/Kiku/Pending` until its transcript is written. If the app crashes, quits mid-recording or fails to transcribe, the recording is transcribed again the next time the app starts.
+
+## Use
+
+Click the waveform in the menu bar and choose **Start Recording** (⌘R). The elapsed time shows in the menu bar while you record. Choose **Stop Recording** and the transcript appears in `~/Documents/Kiku/`, e.g. `2026-12-02 14-03-10 Meeting.md`.
+
+Settings: model (Base / Small / Large v3 Turbo, the default), language (auto or English), keep audio as `.m4a`, launch at login, and transcripts folder.
+
+The first recording asks for **Microphone** and **System Audio Recording** permission. If you deny system audio, that track is recorded as silence. You can change either in System Settings › Privacy & Security.
+
+## Build
+
+Requires only the Xcode Command Line Tools (Swift 6).
+
+```bash
+./scripts/build.sh          # → build/Kiku.app (ad-hoc signed, for this Mac)
+./scripts/build.sh dmg      # → also build/Kiku-1.0.0.dmg
+```
+
+## Ship (Developer ID + notarization)
+
+```bash
+xcrun notarytool store-credentials notary --apple-id you@example.com --team-id TEAMID   # once
+
+BUNDLE_ID=so.kiku.Kiku VERSION=1.0.0 \
+SIGN_ID="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE=notary \
+./scripts/build.sh dmg
+```
+
+This signs with hardened runtime, notarizes the DMG and staples the ticket. Set your own `BUNDLE_ID` before the first release, because macOS ties permissions to it.
+
+## Layout
+
+| File | Purpose |
+| --- | --- |
+| `Sources/Kiku/App.swift` | Menu bar UI, settings, recording → transcription queue, Markdown output |
+| `Sources/Kiku/Recorder.swift` | Microphone (AVAudioEngine) and system audio (Core Audio tap) → time-aligned CAF files |
+| `Sources/Kiku/Transcriber.swift` | Mix to 16 kHz mono, run whisper.cpp, export `.m4a` |
+| `Sources/Kiku/Models.swift` | Model list, download and checksum check, app paths |
+| `scripts/make-icons.swift` | Draws every icon (app, menu bar, web, GitHub) from one vector mark → `Resources/`, `assets/brand/` |
+| `scripts/build.sh` | Bundle, embed `whisper.framework`, sign, DMG, notarize |

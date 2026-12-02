@@ -10,6 +10,17 @@ A menu bar app for macOS 15+ on Apple Silicon. It records meetings (system audio
 - **Records online and in-person meetings.** System audio is captured with a Core Audio process tap (no Screen Recording permission needed) and mixed with the microphone.
 - **Doesn't lose recordings.** Raw audio stays in `~/Library/Application Support/Kiku/Pending` until its transcript is written. If the app crashes, quits mid-recording or fails to transcribe, the recording is transcribed again the next time the app starts.
 
+## Install
+
+Requires an Apple Silicon Mac with macOS 15+. Paste into Terminal:
+
+```bash
+git clone https://github.com/ashish16052/kiku.git ~/kiku && cd ~/kiku
+./scripts/build.sh && ditto build/Kiku.app /Applications/Kiku.app && open /Applications/Kiku.app
+```
+
+If macOS asks to install developer tools, click **Install**, then run the commands again. To update, run `git pull` in `~/kiku` and repeat the last line.
+
 ## Use
 
 Click the Kiku icon in the menu bar and choose **Start Recording**, or press ⇧⌘6 from any app. The elapsed time shows in the menu bar while you record.
@@ -24,16 +35,12 @@ Settings: model (Base / Small / Large v3 Turbo, the default), language (auto or 
 
 The first recording asks for **Microphone** and **System Audio Recording** permission. If you deny system audio, that track is recorded as silence. You can change either in System Settings › Privacy & Security.
 
-## Build
+## Development
 
-Requires only the Xcode Command Line Tools (Swift 6).
+`./scripts/build.sh` builds `build/Kiku.app`, ad-hoc signed for your own Mac. It needs only the Xcode Command Line Tools (Swift 6). `./scripts/build.sh dmg` also builds `build/Kiku-1.0.0.dmg`.
 
-```bash
-./scripts/build.sh          # → build/Kiku.app (ad-hoc signed, for this Mac)
-./scripts/build.sh dmg      # → also build/Kiku-1.0.0.dmg
-```
-
-## Ship (Developer ID + notarization)
+<details>
+<summary>Signed and notarized release (Developer ID)</summary>
 
 ```bash
 xcrun notarytool store-credentials notary --apple-id you@example.com --team-id TEAMID   # once
@@ -45,7 +52,9 @@ SIGN_ID="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE=notary \
 
 This signs with hardened runtime, notarizes the DMG and staples the ticket. Set your own `BUNDLE_ID` before the first release, because macOS ties permissions to it.
 
-## Layout
+</details>
+
+### Layout
 
 | File | Purpose |
 | --- | --- |

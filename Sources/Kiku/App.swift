@@ -1,4 +1,5 @@
 import AVFoundation
+import Carbon.HIToolbox
 import ServiceManagement
 import SwiftUI
 
@@ -34,13 +35,9 @@ struct MenuContent: View {
     @Bindable var model: AppModel
 
     var body: some View {
-        if model.recorder == nil {
-            Button("Start Recording") { Task { await model.startRecording() } }
-                .keyboardShortcut("r")
-        } else {
-            Button("Stop Recording") { model.stopRecording() }
-                .keyboardShortcut("r")
-        }
+        // Shown for discoverability; the system-wide hot key does the work, even with the menu closed.
+        Button(model.recorder == nil ? "Start Recording" : "Stop Recording") { model.toggleRecording() }
+            .keyboardShortcut(model.hasHotKey ? KeyboardShortcut("6", modifiers: [.command, .shift]) : nil)
         if let status = model.status { Text(status) }
         if let error = model.lastError { Text("⚠️ \(error)") }
 
@@ -87,6 +84,9 @@ final class AppModel {
     private var queue: [URL] = []
     private var worker: Task<Void, Never>?
     private var download: (model: WhisperModel, task: Task<Void, Error>)?
+    @ObservationIgnored private var hotKey: HotKey?
+
+    var hasHotKey: Bool { hotKey != nil }
 
     var isBusy: Bool { worker != nil || download != nil }
 
@@ -116,6 +116,9 @@ final class AppModel {
         launchAtLogin = SMAppService.mainApp.status == .enabled
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.recorder?.stop() }
+        }
+        hotKey = HotKey(keyCode: kVK_ANSI_6, modifiers: cmdKey | shiftKey) { [weak self] in
+            MainActor.assumeIsolated { self?.toggleRecording() }
         }
         prefetchModel()
         // Transcribe anything left over from a crash, quit-while-recording or earlier failure.
@@ -149,6 +152,10 @@ final class AppModel {
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
+    }
+
+    func toggleRecording() {
+        if recorder == nil { Task { await startRecording() } } else { stopRecording() }
     }
 
     func stopRecording() {

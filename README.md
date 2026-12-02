@@ -12,7 +12,7 @@ A menu bar app for macOS 15+ on Apple Silicon. It records meetings (system audio
 
 ## Use
 
-Click the waveform in the menu bar and choose **Start Recording** (⌘R). The elapsed time shows in the menu bar while you record.
+Click the Kiku icon in the menu bar and choose **Start Recording**, or press ⇧⌘6 from any app. The elapsed time shows in the menu bar while you record.
 
 <img width="446" height="191" alt="image" src="https://github.com/user-attachments/assets/25241890-418c-4eba-bc25-06f5e1485133" />
 

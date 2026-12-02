@@ -268,6 +268,11 @@ final class AppModel {
             parse.dateFormat = "d MMM yyyy"
             return parse.string(from: $0)
         } ?? String(date)
+        let total = Int(duration.rounded())
+        let length = total < 60 ? "\(total) sec"
+            : total < 3600 ? "\(total / 60) min"
+            : total % 3600 / 60 == 0 ? "\(total / 3600) h"
+            : "\(total / 3600) h \(total % 3600 / 60) min"
         var text = """
         ---
         date: \(date)
@@ -275,7 +280,7 @@ final class AppModel {
         duration: "\(stamp(duration))"
         ---
 
-        # \(day), \(time)
+        # \(day), \(time) · \(length)
 
 
         """

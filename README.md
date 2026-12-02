@@ -27,7 +27,7 @@ Click the Kiku icon in the menu bar and choose **Start Recording**, or press ⇧
 
 <img width="446" height="191" alt="image" src="https://github.com/user-attachments/assets/25241890-418c-4eba-bc25-06f5e1485133" />
 
-Choose **Stop Recording** and the transcript appears in `~/Documents/Kiku/`, e.g. `2026-12-02 14-03-10 Meeting.md`.
+Choose **Stop Recording** and the transcript appears in `~/Documents/Kiku/`, e.g. `2026-12-02 14-03-10 Kiku.md`.
 
 <img width="1032" height="548" alt="image" src="https://github.com/user-attachments/assets/3739dc0a-4039-4975-bb6d-897cce1ec1a2" />
 

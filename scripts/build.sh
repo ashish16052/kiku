@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 
 VERSION="${VERSION:-1.0.0}"
 BUILD="${BUILD:-$(git rev-list --count HEAD 2>/dev/null || echo 1)}"
-BUNDLE_ID="${BUNDLE_ID:-so.kiku.Kiku}"
+BUNDLE_ID="${BUNDLE_ID:-io.github.ashish16052.Kiku}"
 SIGN_ID="${SIGN_ID:--}" # "-" = ad-hoc
 APP="build/Kiku.app"
 

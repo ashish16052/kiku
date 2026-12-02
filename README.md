@@ -38,7 +38,7 @@ Requires only the Xcode Command Line Tools (Swift 6).
 ```bash
 xcrun notarytool store-credentials notary --apple-id you@example.com --team-id TEAMID   # once
 
-BUNDLE_ID=so.kiku.Kiku VERSION=1.0.0 \
+BUNDLE_ID=io.github.ashish16052.Kiku VERSION=1.0.0 \
 SIGN_ID="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE=notary \
 ./scripts/build.sh dmg
 ```

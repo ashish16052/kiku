@@ -276,7 +276,7 @@ final class AppModel {
         model: \(model.rawValue)
         ---
 
-        # Kiku · \(day), \(time)
+        # \(day), \(time)
 
 
         """

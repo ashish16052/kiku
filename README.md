@@ -2,7 +2,7 @@
 
 # Kiku
 
-*Kiku (聞く) is Japanese for "to listen".* · [kiku.so](https://kiku.so)
+*Kiku (聞く) is Japanese for "to listen".* · [Website](https://ashish16052.github.io/kiku)
 
 A menu bar app for macOS 15+ on Apple Silicon. It records meetings (system audio and your microphone), transcribes them on your Mac with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) using Metal, and saves each transcript as a Markdown file.
 

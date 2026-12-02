@@ -106,7 +106,7 @@ final class SystemAudioTap {
 
         var asbd = AudioStreamBasicDescription()
         try getProperty(tapID, kAudioTapPropertyFormat, &asbd)
-        guard let format = AVAudioFormat(streamDescription: &asbd) else { throw RecorderError("Unsupported system audio format.") }
+        guard var format = AVAudioFormat(streamDescription: &asbd) else { throw RecorderError("Unsupported system audio format.") }
 
         var outputID = AudioObjectID(kAudioObjectUnknown)
         try getProperty(AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyDefaultSystemOutputDevice, &outputID)
@@ -126,6 +126,17 @@ final class SystemAudioTap {
                                                kAudioSubTapUIDKey: description.uuid.uuidString]],
         ]
         try check(AudioHardwareCreateAggregateDevice(aggregate as CFDictionary, &aggregateID), "create aggregate device")
+
+        // Buffers arrive at the aggregate device's rate, which follows the output device (e.g. 44.1 kHz
+        // MacBook speakers) and can differ from the tap's reported rate. Labelling them with the wrong
+        // rate stretches the track and makes it drift away from the microphone.
+        var deviceRate = Float64(0)
+        try getProperty(aggregateID, kAudioDevicePropertyNominalSampleRate, &deviceRate)
+        if deviceRate > 0, deviceRate != asbd.mSampleRate {
+            asbd.mSampleRate = deviceRate
+            guard let corrected = AVAudioFormat(streamDescription: &asbd) else { throw RecorderError("Unsupported system audio format.") }
+            format = corrected
+        }
 
         guard let writer = makeWriter(format) else { throw RecorderError("Could not create system audio file.") }
         // The tap's buffers come after any input streams of the output device, so take the trailing ones.

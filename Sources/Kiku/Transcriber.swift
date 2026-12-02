@@ -36,10 +36,18 @@ enum Transcriber {
         }
         params.progress_callback_user_data = Unmanaged.passUnretained(box).toOpaque()
 
+        // Voice activity detection: only speech reaches Whisper, which otherwise invents
+        // text in silence ("Thank you.") or repeats the last sentence over and over.
+        let vadModel = Bundle.main.path(forResource: "ggml-silero-v5.1.2", ofType: "bin") ?? ""
+        params.vad = !vadModel.isEmpty
+
         let status = withExtendedLifetime(box) {
             language.withCString { lang in
-                params.language = lang
-                return samples.withUnsafeBufferPointer { whisper_full(ctx, params, $0.baseAddress, Int32($0.count)) }
+                vadModel.withCString { vad in
+                    params.language = lang
+                    params.vad_model_path = vad
+                    return samples.withUnsafeBufferPointer { whisper_full(ctx, params, $0.baseAddress, Int32($0.count)) }
+                }
             }
         }
         guard status == 0 else { throw RecorderError("Transcription failed (error \(status)).") }

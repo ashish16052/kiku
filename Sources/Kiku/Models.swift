@@ -9,6 +9,14 @@ enum WhisperModel: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    var name: String {
+        switch self {
+        case .base: "Base"
+        case .small: "Small"
+        case .turbo: "Large v3 Turbo"
+        }
+    }
+
     var title: String {
         switch self {
         case .base: "Base · fastest (60 MB)"

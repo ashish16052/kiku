@@ -52,6 +52,7 @@ struct MenuContent: View {
             Picker("Language", selection: $model.language) {
                 ForEach(AppModel.languages, id: \.code) { Text($0.name).tag($0.code) }
             }
+            Toggle("Label Speakers in Calls", isOn: $model.labelSpeakers)
             Toggle("Keep Audio Recordings", isOn: $model.keepAudio)
             Toggle("Launch at Login", isOn: $model.launchAtLogin)
             Divider()
@@ -90,6 +91,7 @@ final class AppModel {
         didSet { defaults.set(whisperModel.rawValue, forKey: "model"); prefetchModel() }
     }
     var language: String { didSet { defaults.set(language, forKey: "language") } }
+    var labelSpeakers: Bool { didSet { defaults.set(labelSpeakers, forKey: "labelSpeakers") } }
     var keepAudio: Bool { didSet { defaults.set(keepAudio, forKey: "keepAudio") } }
     var outputFolder: URL { didSet { defaults.set(outputFolder.path, forKey: "outputFolder") } }
     var launchAtLogin: Bool {
@@ -107,6 +109,7 @@ final class AppModel {
     init() {
         whisperModel = WhisperModel(rawValue: defaults.string(forKey: "model") ?? "") ?? .turbo
         language = defaults.string(forKey: "language") ?? "auto"
+        labelSpeakers = defaults.bool(forKey: "labelSpeakers") // off unless turned on
         keepAudio = defaults.bool(forKey: "keepAudio")
         outputFolder = defaults.string(forKey: "outputFolder").map { URL(filePath: $0) } ?? AppPaths.defaultOutput
         launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -189,6 +192,7 @@ final class AppModel {
     private func process(_ directory: URL) async {
         let model = whisperModel
         let language = language
+        let labelSpeakers = labelSpeakers
         let keepAudio = keepAudio
         let output = outputFolder
         let activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Transcribing a meeting")
@@ -198,11 +202,11 @@ final class AppModel {
             setStatus("Transcribing…")
             let name = directory.lastPathComponent
             let (markdown, audio) = try await Task.detached(priority: .userInitiated) { [weak self] in
-                let (samples, system) = try Transcriber.loadMixed(directory)
+                let (samples, system) = try Transcriber.loadMixed(directory, findSpeakers: labelSpeakers)
                 let transcribed = try Transcriber.transcribe(samples, model: model.localURL, language: language) { p in
                     Task { @MainActor in self?.setProgress(p) }
                 }
-                let segments = system.label(transcribed)
+                let segments = system?.label(transcribed) ?? transcribed
                 let duration = Double(samples.count) / Transcriber.sampleRate
                 return (Self.markdown(name: name, duration: duration, model: model, segments: segments),
                         keepAudio ? samples : nil)

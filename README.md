@@ -8,7 +8,6 @@ A menu bar app for macOS 15+ on Apple Silicon. It records meetings (system audio
 
 - **Works offline.** The network is used once, to download the Whisper model, and the file is checked against its SHA-256.
 - **Records online and in-person meetings.** System audio is captured with a Core Audio process tap (no Screen Recording permission needed) and mixed with the microphone.
-- **Labels who spoke in online meetings.** Each line is marked **Me** or **Others**, depending on whether the call was playing speech at that moment. In-person meetings, where the Mac plays no speech, have no labels.
 - **Doesn't lose recordings.** Raw audio stays in `~/Library/Application Support/Kiku/Pending` until its transcript is written. If the app crashes, quits mid-recording or fails to transcribe, the recording is transcribed again the next time the app starts.
 
 ## Install
@@ -32,7 +31,9 @@ Choose **Stop Recording** and the transcript appears in `~/Documents/Kiku/`, e.g
 
 <img width="1032" height="548" alt="image" src="https://github.com/user-attachments/assets/3739dc0a-4039-4975-bb6d-897cce1ec1a2" />
 
-Settings: model (Base / Small / Large v3 Turbo, the default), language (auto or English), keep audio as `.m4a`, launch at login, and transcripts folder.
+Settings: model (Base / Small / Large v3 Turbo, the default), language (auto or English), label speakers in calls (off by default), keep audio as `.m4a`, launch at login, and transcripts folder.
+
+**Label Speakers in Calls** marks each line **Me** or **Others**, depending on whether the call was playing speech at that moment. In-person meetings, where the Mac plays no speech, have no labels.
 
 The first recording asks for **Microphone** and **System Audio Recording** permission. If you deny system audio, that track is recorded as silence. You can change either in System Settings › Privacy & Security.
 

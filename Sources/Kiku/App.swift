@@ -42,9 +42,6 @@ struct MenuContent: View {
         if let error = model.lastError { Text("⚠️ \(error)") }
 
         Divider()
-        if let last = model.lastTranscript {
-            Button("Open Last Transcript") { NSWorkspace.shared.open(last) }
-        }
         Button("Open Transcripts Folder") { model.openOutputFolder() }
 
         Divider()
@@ -76,7 +73,6 @@ final class AppModel {
     /// 0–100, shown in the menu bar next to the icon.
     private(set) var progress: Int?
     private(set) var lastError: String?
-    private(set) var lastTranscript: URL?
     private(set) var elapsed: String?
     private var startedAt: Date?
     private var timer: Timer?
@@ -218,7 +214,6 @@ final class AppModel {
                 try Transcriber.exportAudio(audio, to: file.deletingPathExtension().appendingPathExtension("m4a"))
             }
             try? FileManager.default.removeItem(at: directory)
-            lastTranscript = file
         } catch {
             lastError = "\(directory.lastPathComponent): \(error.localizedDescription) It will be retried on next launch."
         }

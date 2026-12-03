@@ -21,7 +21,7 @@ git clone https://github.com/ashish16052/kiku.git ~/kiku && cd ~/kiku
 
 If macOS asks to install developer tools, click **Install**, then run the commands again. To update, run `git pull` in `~/kiku` and repeat the last line.
 
-## Use
+## Getting started
 
 Click the Kiku icon in the menu bar and choose **Start Recording**, or press ⇧⌘6 from any app. The elapsed time shows in the menu bar while you record.
 
@@ -34,6 +34,14 @@ Choose **Stop Recording** and the transcript appears in `~/Documents/Kiku/`, e.g
 Settings: model (Base / Small / Large v3 Turbo, the default), language (auto or English), keep audio as `.m4a`, launch at login, and transcripts folder.
 
 The first recording asks for **Microphone** and **System Audio Recording** permission. If you deny system audio, that track is recorded as silence. You can change either in System Settings › Privacy & Security.
+
+## Ways to use Kiku
+
+- **Catch up on a call.** Ask ChatGPT or Claude *"What was decided?"*
+- **Remember in-person conversations.** Your microphone picks up the room.
+- **Think out loud.** Turn rambling into notes or a first draft.
+- **Find something said weeks ago.** Spotlight searches inside transcripts.
+- **Get a weekly overview.** Point a scheduled agent task at the folder.
 
 ## Development
 

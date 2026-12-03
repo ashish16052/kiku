@@ -70,16 +70,16 @@ enum Transcriber {
         }
     }
 
-    /// Loads every track in a recording folder as 16 kHz mono and sums them. Also returns when the
-    /// system track was active, for telling speakers apart.
-    static func loadMixed(_ directory: URL) throws -> (samples: [Float], system: SystemActivity) {
+    /// Loads every track in a recording folder as 16 kHz mono and sums them. With `findSpeakers`,
+    /// also returns when the system track was active, for telling speakers apart.
+    static func loadMixed(_ directory: URL, findSpeakers: Bool) throws -> (samples: [Float], system: SystemActivity?) {
         var mix = [Float]()
-        var system = SystemActivity([])
+        var system: SystemActivity?
         for name in ["mic.caf", "system.caf"] {
             let url = directory.appending(path: name)
             guard FileManager.default.fileExists(atPath: url.path) else { continue }
             let track = try load(url)
-            if name == "system.caf" { system = SystemActivity(track) }
+            if findSpeakers, name == "system.caf" { system = SystemActivity(track) }
             if track.count > mix.count { mix += [Float](repeating: 0, count: track.count - mix.count) }
             for i in track.indices { mix[i] += track[i] }
         }

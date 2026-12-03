@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/brand/logo.svg" width="96" alt="Kiku icon"></p>
+<img src="assets/brand/readme-header.png" alt="Kiku recording in the macOS menu bar, above a transcript open in TextEdit">
 
-# Kiku
+# <img src="assets/brand/logo.svg" width="32" alt=""> Kiku
 
 *Kiku (聞く) is Japanese for "to listen".* · [Website](https://ashish16052.github.io/kiku)
 

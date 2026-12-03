@@ -27,10 +27,11 @@
          background: var(--forest); color: #fff; border-radius: 10px; text-decoration: none; font-weight: 600; }
   .cta:hover { background: #162E22; }
   .cta svg { width: 20px; height: 20px; fill: currentColor; }
-  ul { list-style: none; padding: 0; margin: 0 0 48px; border-top: 1px solid var(--line); }
-  li { padding: 16px 0; border-bottom: 1px solid var(--line); }
-  li strong { color: var(--ink); display: block; }
-  li span { color: var(--muted); }
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: 8px 0 64px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .features .icon { width: 40px; height: 40px; border-radius: 10px; background: var(--forest); display: grid; place-items: center; margin-bottom: 14px; }
+  .features svg { width: 22px; height: 22px; fill: none; stroke: var(--cream); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .features strong { display: block; font-family: ui-serif, "New York", Georgia, serif; font-size: 19px; font-weight: 500; line-height: 1.25; color: var(--ink); margin-bottom: 6px; }
+  .features span { color: var(--muted); font-size: 15px; line-height: 1.5; }
   h1, h2, .tagline, .ways strong { font-family: ui-serif, "New York", Georgia, serif; }
   h2 { font-size: 30px; font-weight: 500; margin: 0 0 20px; color: var(--forest); letter-spacing: -0.01em; }
   .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 56px; }
@@ -46,7 +47,7 @@
   .ways div:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
   footer { color: var(--muted); font-size: 14px; }
   footer a { color: var(--forest); }
-  @media (max-width: 480px) { main { padding-top: 56px; } h1 { font-size: 40px; } .ways { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { main { padding-top: 56px; } h1 { font-size: 40px; } .ways, .features { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -59,11 +60,11 @@
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
     View on GitHub
   </a>
-  <ul>
-    <li><strong>Nothing leaves your Mac</strong><span>No accounts, no cloud. The only download is the Whisper model, once.</span></li>
-    <li><strong>Online and in-person meetings</strong><span>Records system audio and your microphone together.</span></li>
-    <li><strong>Plain Markdown</strong><span>Timestamped transcripts in a folder you choose. Works with Obsidian, Notes or any editor.</span></li>
-  </ul>
+  <div class="features">
+    <div><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><strong>Nothing leaves your Mac</strong><span>No accounts, no cloud. The only download is the Whisper model, once.</span></div>
+    <div><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11v2M8 8v8M12 5v14M16 9v6M20 11v2"/></svg></div><strong>Online and in-person meetings</strong><span>Records system audio and your microphone together.</span></div>
+    <div><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><strong>Plain Markdown</strong><span>Timestamped transcripts in a folder you choose. Works with Obsidian, Notes or any editor.</span></div>
+  </div>
   <h2>Ways to use Kiku</h2>
   <div class="ways">
     <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><strong>Catch up on a call</strong><span>Ask ChatGPT or Claude “What was decided?”</span></div>

@@ -116,6 +116,10 @@ final class AppModel {
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.recorder?.stop() }
         }
+        // Lid close, Apple menu or timeout: a meeting doesn't survive sleep, so save what we have. (Posts on the workspace center.)
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.stopRecording() }
+        }
         hotKey = HotKey(keyCode: kVK_ANSI_6, modifiers: cmdKey | shiftKey) { [weak self] in
             MainActor.assumeIsolated { self?.toggleRecording() }
         }

@@ -1,0 +1,79 @@
+name: Release
+
+# Push a tag like v1.2.0 to build Kiku-1.2.0.dmg and attach it to a GitHub release.
+# Run it manually (Actions tab) to get the DMG as a build artifact without releasing.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the release and upload the DMG
+
+jobs:
+  dmg:
+    runs-on: macos-15 # Apple Silicon
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # build.sh uses the commit count as the build number
+
+      - name: Version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then V="${GITHUB_REF_NAME#v}"; else V="0.0.0-dev"; fi
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+
+      # Optional. Without these secrets the DMG is ad-hoc signed (users must right-click > Open once).
+      # Secrets: DEVELOPER_ID_CERT_P12 (base64 .p12), DEVELOPER_ID_CERT_PASSWORD, SIGN_ID
+      #          ("Developer ID Application: Name (TEAMID)"), APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD
+      - name: Import signing certificate and notary credentials
+        env:
+          CERT_P12: ${{ secrets.DEVELOPER_ID_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.DEVELOPER_ID_CERT_PASSWORD }}
+          SIGN_ID: ${{ secrets.SIGN_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          if [[ -z "$CERT_P12" || -z "$SIGN_ID" ]]; then
+            echo "No signing secrets; building an ad-hoc signed DMG."
+            exit 0
+          fi
+          KC="$RUNNER_TEMP/build.keychain-db"; KC_PASS="$(uuidgen)"
+          security create-keychain -p "$KC_PASS" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KC_PASS" "$KC"
+          echo "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KC_PASS" "$KC"
+          security list-keychains -d user -s "$KC" login.keychain-db
+          rm "$RUNNER_TEMP/cert.p12"
+          echo "SIGN_ID=$SIGN_ID" >> "$GITHUB_ENV"
+          if [[ -n "$APPLE_ID" && -n "$APPLE_APP_PASSWORD" ]]; then
+            xcrun notarytool store-credentials notary --apple-id "$APPLE_ID" \
+              --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --keychain "$KC"
+            echo "NOTARY_PROFILE=notary" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build DMG
+        run: ./scripts/build.sh dmg
+
+      - name: Verify
+        run: |
+          hdiutil verify "build/Kiku-$VERSION.dmg"
+          cd "$(mktemp -d)" && hdiutil attach -nobrowse -readonly -mountpoint ./mnt "$GITHUB_WORKSPACE/build/Kiku-$VERSION.dmg" >/dev/null
+          lipo -archs mnt/Kiku.app/Contents/MacOS/Kiku
+          hdiutil detach ./mnt >/dev/null
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kiku-${{ env.VERSION }}.dmg
+          path: build/Kiku-${{ env.VERSION }}.dmg
+
+      - name: Publish GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "build/Kiku-$VERSION.dmg" \
+            --title "Kiku $VERSION" --generate-notes --verify-tag

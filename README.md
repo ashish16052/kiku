@@ -12,7 +12,17 @@ A menu bar app for macOS 15+ on Apple Silicon. It records meetings (system audio
 
 ## Install
 
-Requires an Apple Silicon Mac with macOS 15+. Paste into Terminal:
+Requires an Apple Silicon Mac with macOS 15+.
+
+1. Download `Kiku-<version>.dmg` from the [latest release](https://github.com/ashish16052/kiku/releases/latest).
+2. Open it and drag **Kiku** into **Applications**.
+3. If macOS says it can't verify the app (releases without notarization), right-click Kiku in Applications, choose **Open**, then **Open** again. You only need to do this once.
+
+No developer tools needed. To update, download the newer DMG and replace the app.
+
+### Build from source
+
+Needs the Xcode Command Line Tools. Paste into Terminal:
 
 ```bash
 git clone https://github.com/ashish16052/kiku.git ~/kiku && cd ~/kiku
@@ -63,6 +73,8 @@ SIGN_ID="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE=notary \
 This signs with hardened runtime, notarizes the DMG and staples the ticket. Set your own `BUNDLE_ID` before the first release, because macOS ties permissions to it.
 
 </details>
+
+**Releases:** push a tag (`git tag v1.1.0 && git push origin v1.1.0`) and the [Release workflow](.github/workflows/release.yml) builds the DMG and attaches it to a GitHub release. It signs and notarizes when the repo has the `DEVELOPER_ID_CERT_P12`, `DEVELOPER_ID_CERT_PASSWORD`, `SIGN_ID`, `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_PASSWORD` secrets; otherwise the DMG is ad-hoc signed.
 
 ### Layout
 

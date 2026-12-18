@@ -294,7 +294,7 @@ final class AppModel {
         text += segments.isEmpty
             ? "_No speech detected._\n"
             : segments.map { "**[\(stamp($0.start))]\($0.speaker.map { " \($0.rawValue):" } ?? "")** \($0.text)" }.joined(separator: "\n\n") + "\n"
-        text += "\n---\n\n*Transcribed on-device with [Kiku](https://github.com/ashish16052/kiku) · Whisper \(model.name)*\n"
+        text += "\n---\n\n*Transcribed on-device with [Kiku](https://ashish16052.github.io/kiku) · Whisper \(model.name)*\n"
         return text
     }
 

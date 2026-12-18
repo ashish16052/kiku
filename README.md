@@ -74,7 +74,7 @@ This signs with hardened runtime, notarizes the DMG and staples the ticket. Set 
 
 </details>
 
-**Releases:** push a tag (`git tag v1.1.0 && git push origin v1.1.0`) and the [Release workflow](.github/workflows/release.yml) builds the DMG and attaches it to a GitHub release. It signs and notarizes when the repo has the `DEVELOPER_ID_CERT_P12`, `DEVELOPER_ID_CERT_PASSWORD`, `SIGN_ID`, `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_PASSWORD` secrets; otherwise the DMG is ad-hoc signed.
+**Releases:** push a tag (`git tag v1.1.0 && git push origin v1.1.0`) and the [Release workflow](.github/workflows/release.yml) builds the DMG and attaches it to a GitHub release. It signs and notarizes when the repo has the `DEVELOPER_ID_CERT_P12`, `DEVELOPER_ID_CERT_PASSWORD`, `SIGN_ID`, `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_PASSWORD` secrets; otherwise the DMG is ad-hoc signed. Setup steps and known blockers are in [RELEASING.md](RELEASING.md).
 
 ### Layout
 

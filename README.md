@@ -16,9 +16,8 @@ Requires an Apple Silicon Mac with macOS 15+.
 
 1. Download `Kiku-<version>.dmg` from the [latest release](https://github.com/ashish16052/kiku/releases/latest).
 2. Open it and drag **Kiku** into **Applications**.
-3. If macOS says it can't verify the app (releases without notarization), right-click Kiku in Applications, choose **Open**, then **Open** again. You only need to do this once.
 
-No developer tools needed. To update, download the newer DMG and replace the app.
+Releases are signed and notarized by Apple, so Kiku opens without warnings. No developer tools needed. To update, choose **Check for Updates…** in the Kiku menu, download the newer DMG and replace the app.
 
 ### Build from source
 
@@ -74,7 +73,7 @@ This signs with hardened runtime, notarizes the DMG and staples the ticket. Set 
 
 </details>
 
-**Releases:** push a tag (`git tag v1.1.0 && git push origin v1.1.0`) and the [Release workflow](.github/workflows/release.yml) builds the DMG and attaches it to a GitHub release. It signs and notarizes when the repo has the `DEVELOPER_ID_CERT_P12`, `DEVELOPER_ID_CERT_PASSWORD`, `SIGN_ID`, `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_PASSWORD` secrets; otherwise the DMG is ad-hoc signed. Setup steps and known blockers are in [RELEASING.md](RELEASING.md).
+**Releases:** push a tag (`git tag vX.Y.Z && git push origin vX.Y.Z`) and the [Release workflow](.github/workflows/release.yml) builds the DMG and attaches it to a GitHub release. It signs and notarizes when the repo has the `DEVELOPER_ID_CERT_P12`, `DEVELOPER_ID_CERT_PASSWORD`, `SIGN_ID`, `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_PASSWORD` secrets; otherwise the DMG is ad-hoc signed. Setup steps and known blockers are in [RELEASING.md](RELEASING.md).
 
 ### Layout
 

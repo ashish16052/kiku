@@ -19,17 +19,6 @@ Requires an Apple Silicon Mac with macOS 15+.
 
 To update, choose **Check for Updates…** in the Kiku menu.
 
-### Build from source
-
-Needs the Xcode Command Line Tools. Paste into Terminal:
-
-```bash
-git clone https://github.com/ashish16052/kiku.git ~/kiku && cd ~/kiku
-./scripts/build.sh && ditto build/Kiku.app /Applications/Kiku.app && open /Applications/Kiku.app
-```
-
-To update, run `git pull` and repeat the last line.
-
 ## Getting started
 
 Click the Kiku icon in the menu bar and choose **Start Recording**, or press ⇧⌘6 from any app. The elapsed time shows in the menu bar while you record.
@@ -56,7 +45,18 @@ The first recording asks for **Microphone** and **System Audio Recording** permi
 
 ## Development
 
-Build with `./scripts/build.sh`. Release steps (signing, notarization, tagging) are in [RELEASING.md](RELEASING.md).
+### Build from source
+
+Needs the Xcode Command Line Tools. Paste into Terminal:
+
+```bash
+git clone https://github.com/ashish16052/kiku.git ~/kiku && cd ~/kiku
+./scripts/build.sh && ditto build/Kiku.app /Applications/Kiku.app && open /Applications/Kiku.app
+```
+
+To update, run `git pull` and repeat the last line.
+
+Release steps (signing, notarization, tagging) are in [RELEASING.md](RELEASING.md).
 
 ### Layout
 

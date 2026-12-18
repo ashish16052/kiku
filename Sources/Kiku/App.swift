@@ -58,6 +58,9 @@ struct MenuContent: View {
             Divider()
             Button("Change Transcripts Folder…") { model.chooseOutputFolder() }
         }
+        Button("Check for Updates…") {
+            NSWorkspace.shared.open(URL(string: "https://github.com/ashish16052/kiku/releases/latest")!)
+        }
         Divider()
         Button("Quit Kiku") { model.quit() }
             .keyboardShortcut("q")

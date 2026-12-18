@@ -65,15 +65,21 @@ jobs:
           lipo -archs mnt/Kiku.app/Contents/MacOS/Kiku
           hdiutil detach ./mnt >/dev/null
 
+      # Fixed file name so the website can link to releases/latest/download/Kiku.dmg.
+      - name: Stable-name copy
+        run: cp "build/Kiku-$VERSION.dmg" build/Kiku.dmg
+
       - uses: actions/upload-artifact@v4
         with:
           name: Kiku-${{ env.VERSION }}.dmg
-          path: build/Kiku-${{ env.VERSION }}.dmg
+          path: |
+            build/Kiku-${{ env.VERSION }}.dmg
+            build/Kiku.dmg
 
       - name: Publish GitHub release
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "build/Kiku-$VERSION.dmg" \
+          gh release create "$GITHUB_REF_NAME" "build/Kiku-$VERSION.dmg" build/Kiku.dmg \
             --title "Kiku $VERSION" --generate-notes --verify-tag

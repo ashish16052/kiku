@@ -29,6 +29,8 @@
   .cta:hover { background: #162E22; }
   .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 48px; }
   .cta-row .cta { margin: 0; }
+  .req { font-size: 14px; margin: -32px 0 48px; }
+  .req a { color: var(--muted); }
   .cta.secondary { background: transparent; color: var(--forest); box-shadow: inset 0 0 0 1.5px var(--forest); }
   .cta.secondary:hover { background: rgba(31,59,45,.08); }
   .cta svg { width: 20px; height: 20px; fill: currentColor; }
@@ -63,7 +65,7 @@
   <img class="shot" src="screenshot.png" alt="Kiku recording in the macOS menu bar, above a transcript open in TextEdit">
   <p>A small menu bar app that records your meetings (Zoom, Meet, Teams or in person) and turns them into Markdown transcripts using Whisper, running entirely on your Mac.</p>
   <div class="cta-row">
-  <a class="cta" href="https://github.com/ashish16052/kiku/releases/latest">
+  <a class="cta" href="https://github.com/ashish16052/kiku/releases/latest/download/Kiku.dmg">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1.75a.75.75 0 0 1 1.5 0v6.69l2.22-2.22a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 1.06-1.06l2.22 2.22zM2.5 11.25a.75.75 0 0 1 1.5 0v1.5c0 .14.11.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 11.75 14.5h-7.5A1.75 1.75 0 0 1 2.5 12.75z"/></svg>
     Download for Mac
   </a>
@@ -72,6 +74,7 @@
     View on GitHub
   </a>
   </div>
+  <p class="req">macOS 15+ · Apple Silicon · <a href="https://github.com/ashish16052/kiku/releases/latest">Release notes</a></p>
   <div class="features">
     <div><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><strong>Nothing leaves your Mac</strong><span>No accounts, no cloud. The only download is the Whisper model, once.</span></div>
     <div><div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11v2M8 8v8M12 5v14M16 9v6M20 11v2"/></svg></div><strong>Online and in-person meetings</strong><span>Records system audio and your microphone together.</span></div>

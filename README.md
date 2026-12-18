@@ -14,10 +14,10 @@ A menu bar app for macOS 15+ on Apple Silicon. It records meetings (system audio
 
 Requires an Apple Silicon Mac with macOS 15+.
 
-1. Download `Kiku-<version>.dmg` from the [latest release](https://github.com/ashish16052/kiku/releases/latest).
+1. Download [Kiku.dmg](https://github.com/ashish16052/kiku/releases/latest/download/Kiku.dmg).
 2. Open it and drag **Kiku** into **Applications**.
 
-Releases are signed and notarized by Apple, so Kiku opens without warnings. No developer tools needed. To update, choose **Check for Updates…** in the Kiku menu, download the newer DMG and replace the app.
+To update, choose **Check for Updates…** in the Kiku menu.
 
 ### Build from source
 
@@ -28,7 +28,7 @@ git clone https://github.com/ashish16052/kiku.git ~/kiku && cd ~/kiku
 ./scripts/build.sh && ditto build/Kiku.app /Applications/Kiku.app && open /Applications/Kiku.app
 ```
 
-If macOS asks to install developer tools, click **Install**, then run the commands again. To update, run `git pull` in `~/kiku` and repeat the last line.
+To update, run `git pull` and repeat the last line.
 
 ## Getting started
 
@@ -56,24 +56,7 @@ The first recording asks for **Microphone** and **System Audio Recording** permi
 
 ## Development
 
-`./scripts/build.sh` builds `build/Kiku.app`, ad-hoc signed for your own Mac. It needs only the Xcode Command Line Tools (Swift 6). `./scripts/build.sh dmg` also builds `build/Kiku-1.0.0.dmg`.
-
-<details>
-<summary>Signed and notarized release (Developer ID)</summary>
-
-```bash
-xcrun notarytool store-credentials notary --apple-id you@example.com --team-id TEAMID   # once
-
-BUNDLE_ID=io.github.ashish16052.Kiku VERSION=1.0.0 \
-SIGN_ID="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE=notary \
-./scripts/build.sh dmg
-```
-
-This signs with hardened runtime, notarizes the DMG and staples the ticket. Set your own `BUNDLE_ID` before the first release, because macOS ties permissions to it.
-
-</details>
-
-**Releases:** push a tag (`git tag vX.Y.Z && git push origin vX.Y.Z`) and the [Release workflow](.github/workflows/release.yml) builds the DMG and attaches it to a GitHub release. It signs and notarizes when the repo has the `DEVELOPER_ID_CERT_P12`, `DEVELOPER_ID_CERT_PASSWORD`, `SIGN_ID`, `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_PASSWORD` secrets; otherwise the DMG is ad-hoc signed. Setup steps and known blockers are in [RELEASING.md](RELEASING.md).
+Build with `./scripts/build.sh`. Release steps (signing, notarization, tagging) are in [RELEASING.md](RELEASING.md).
 
 ### Layout
 

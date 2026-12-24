@@ -35,10 +35,13 @@ struct MenuContent: View {
     @Bindable var model: AppModel
 
     var body: some View {
+        if let status = model.status {
+            Text(model.progress.map { "\(status) (\($0)%)" } ?? status)
+            Divider()
+        }
         // Shown for discoverability; the system-wide hot key does the work, even with the menu closed.
         Button(model.recorder == nil ? "Start Recording" : "Stop Recording") { model.toggleRecording() }
             .keyboardShortcut(model.hasHotKey ? KeyboardShortcut("6", modifiers: [.command, .shift]) : nil)
-        if let status = model.status { Text(status) }
         if let error = model.lastError { Text("⚠️ \(error)") }
 
         Divider()

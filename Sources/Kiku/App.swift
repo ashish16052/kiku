@@ -40,7 +40,7 @@ struct MenuContent: View {
             Divider()
         }
         // Shown for discoverability; the system-wide hot key does the work, even with the menu closed.
-        Button(model.recorder == nil ? "Start Recording" : "Stop Recording") { model.toggleRecording() }
+        Button(model.recorder == nil ? "Start Recording" : "Stop Recording" + (model.elapsed.map { " (\($0))" } ?? "")) { model.toggleRecording() }
             .keyboardShortcut(model.hasHotKey ? KeyboardShortcut("6", modifiers: [.command, .shift]) : nil)
         if let error = model.lastError { Text("⚠️ \(error)") }
 
@@ -75,6 +75,10 @@ final class AppModel {
     static let languages = [(code: "auto", name: "Auto-detect"), (code: "en", name: "English")]
 
     private(set) var recorder: Recorder?
+    /// Time recorded so far, shown in the menu next to "Stop Recording" (not in the menu bar).
+    private(set) var elapsed: String?
+    private var startedAt: Date?
+    private var timer: Timer?
     /// Phase shown in the menu ("Transcribing…"); changes only between phases.
     private(set) var status: String?
     /// 0–100, shown in the menu bar next to the icon.
@@ -152,6 +156,11 @@ final class AppModel {
             return
         }
         self.recorder = recorder
+        startedAt = .now
+        tick()
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
         activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Recording a meeting")
     }
 
@@ -163,9 +172,16 @@ final class AppModel {
         guard let recorder else { return }
         recorder.stop()
         self.recorder = nil
+        timer?.invalidate()
+        elapsed = nil
         if let activity { ProcessInfo.processInfo.endActivity(activity) }
         activity = nil
         enqueue(recorder.directory)
+    }
+
+    private func tick() {
+        guard let startedAt else { return }
+        elapsed = Duration.seconds(Date.now.timeIntervalSince(startedAt)).formatted(.time(pattern: .hourMinuteSecond))
     }
 
     // MARK: Transcription

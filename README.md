@@ -2,6 +2,9 @@
 
 # <img src="assets/brand/logo.svg" width="26" alt=""> Kiku
 
+
+[![Downloads](https://img.shields.io/github/downloads/ashish16052/kiku/total?label=downloads&labelColor=1F3B2D&color=F6F1E7&logo=apple&logoColor=F6F1E7)](https://github.com/ashish16052/kiku/releases)
+
 *Kiku (聞く) is Japanese for "to listen".* · [Website](https://ashish16052.github.io/kiku)
 
 A menu bar app for macOS 15+ on Apple Silicon. It records meetings (system audio and your microphone), transcribes them on your Mac with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) using Metal, and saves each transcript as a Markdown file.

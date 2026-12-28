@@ -11,8 +11,8 @@ struct KikuApp: App {
         MenuBarExtra {
             MenuContent(model: model)
         } label: {
-            if let elapsed = model.elapsed {
-                Label(elapsed, systemImage: "record.circle.fill").labelStyle(.titleAndIcon)
+            if model.recorder != nil {
+                Image(systemName: "stop.circle.fill")
             } else if let progress = model.progress {
                 // Live progress lives here, not in the menu: changing menu items rebuilds the open menu.
                 Label { Text("\(progress)%") } icon: { Image(nsImage: Self.menuIcon) }.labelStyle(.titleAndIcon)
@@ -80,9 +80,6 @@ final class AppModel {
     /// 0–100, shown in the menu bar next to the icon.
     private(set) var progress: Int?
     private(set) var lastError: String?
-    private(set) var elapsed: String?
-    private var startedAt: Date?
-    private var timer: Timer?
     private var activity: NSObjectProtocol?
     private var queue: [URL] = []
     private var worker: Task<Void, Never>?
@@ -155,12 +152,7 @@ final class AppModel {
             return
         }
         self.recorder = recorder
-        startedAt = .now
         activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Recording a meeting")
-        tick()
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.tick() }
-        }
     }
 
     func toggleRecording() {
@@ -171,16 +163,9 @@ final class AppModel {
         guard let recorder else { return }
         recorder.stop()
         self.recorder = nil
-        timer?.invalidate()
-        elapsed = nil
         if let activity { ProcessInfo.processInfo.endActivity(activity) }
         activity = nil
         enqueue(recorder.directory)
-    }
-
-    private func tick() {
-        guard let startedAt else { return }
-        elapsed = Duration.seconds(Date.now.timeIntervalSince(startedAt)).formatted(.time(pattern: .hourMinuteSecond))
     }
 
     // MARK: Transcription
